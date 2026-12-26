@@ -1,0 +1,30 @@
+name: database
+
+services:
+  postgres:
+    image: postgres:latest
+    pull_policy: always
+    container_name: postgres_db_server
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: postgres
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      TZ: UTC
+      PGTZ: UTC
+    command: ["postgres", "-c", "timezone=UTC"]
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      - ./lost-find/lost-find-api/src/main/resources/schema.sql:/project-schemas/lost-find-schema.sql:ro
+      - ./leave-attendance/employee-leave-attendance-api/db/schema.sql:/project-schemas/leave-attendance-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres_data:
